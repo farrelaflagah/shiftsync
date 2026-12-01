@@ -1,0 +1,10 @@
+{
+  "name": "shiftsync",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ShiftSync: trade a shift you can't work for one you can.",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

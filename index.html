@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F5F0">
+<title>ShiftSync</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#2E6B4F; --green-dark:#1F5A3F; --green-soft:#E4EFE8; --green-tint:#F3F8F5;
+    --cream:#F7F5F0; --card:#FFFFFF; --line:#E6E2D9; --line-soft:#EFECE5; --field:#DDD8CD;
+    --ink:#1C2430; --ink-2:#3F4855; --muted:#5B6472;
+    --amber:#B45309; --amber-soft:#FCEBD2; --amber-ink:#6B3A06;
+    --danger:#B42318;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  input,textarea,button{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .app{max-width:440px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--cream)}
+  @media (min-width:600px){ body{padding:24px 0} .app{min-height:calc(100vh - 48px);border-radius:32px;box-shadow:0 10px 40px rgba(28,36,48,.10);overflow:hidden} }
+
+  .bar{background:var(--card);border-bottom:1px solid var(--line);padding:20px 20px 16px;display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:11px;background:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
+  .logo.sm{width:26px;height:26px;border-radius:8px}
+  .bar h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+  .bar p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .brand{font-size:15px;font-weight:800}
+  .bar .aside{margin-left:auto;font-size:12px;color:var(--muted)}
+
+  main{flex:1;padding:20px;display:flex;flex-direction:column;gap:22px}
+  .center{align-items:center;justify-content:center;text-align:center}
+  section{display:flex;flex-direction:column;gap:10px}
+  .eyebrow{margin:0;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .eyebrow .opt{text-transform:none;letter-spacing:0;font-weight:500}
+  .help{margin:0;font-size:13px;color:var(--muted)}
+  .stack3{display:flex;flex-direction:column;gap:3px}
+  label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+  .in{height:46px;border:1px solid var(--field);border-radius:12px;padding:0 14px;background:#fff;font-size:16px;width:100%;min-width:0}
+  .in:focus,textarea:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
+  textarea.in{height:68px;padding:12px 14px;resize:none}
+  .in.locked{background:var(--cream);color:var(--ink-2)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .row{padding:13px 16px;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--line-soft)}
+  .row:last-child{border-bottom:0}
+  .row .big{font-size:16px;font-weight:700}
+  .row .sub{font-size:13px;color:var(--muted)}
+  .row.tint{background:var(--green-tint)}
+  .row.tint .eyebrow{color:var(--green-dark)}
+  .strike{text-decoration:line-through;color:var(--muted)}
+
+  .btn{height:54px;border:0;border-radius:14px;background:var(--green);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+  .btn:hover{background:var(--green-dark)}
+  .btn[disabled]{opacity:.6;cursor:default}
+  .btn.ghost{background:transparent;color:var(--ink-2);height:48px;font-size:15px;font-weight:600}
+  .btn.ghost:hover{background:#EFECE5}
+  .btn.outline{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+  .err{margin:0;color:var(--danger);font-size:14px;font-weight:600}
+  .push{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+
+  .cal{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 12px 12px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px 10px}
+  .cal-title{font-size:17px;font-weight:700}
+  .cal-title span{color:var(--green)}
+  .icon-btn{width:40px;height:40px;border:0;background:transparent;color:var(--green);display:flex;align-items:center;justify-content:center;border-radius:20px}
+  .icon-btn:hover{background:var(--green-soft)}
+  .icon-btn[disabled]{color:#B9BEC6;background:transparent;cursor:default}
+  .grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+  .dow{text-align:center;font-size:11px;font-weight:600;color:#6B7380;padding-bottom:6px}
+  .day{height:44px;display:flex;align-items:center;justify-content:center}
+  .day button{width:38px;height:38px;border-radius:19px;border:0;background:transparent;font-size:16px;color:var(--ink)}
+  .day button:hover{background:var(--green-soft)}
+  .day button.sel{background:var(--green);color:#fff;font-weight:700}
+  .day button.shift{border:2px solid var(--amber);color:var(--amber);font-weight:700;background:transparent;cursor:default}
+  .day button.today:not(.sel){color:var(--green);font-weight:800}
+  .day button[disabled]:not(.shift){color:#C2C6CC;background:transparent;cursor:default}
+  .legend{display:flex;gap:14px;padding:10px 6px 0;font-size:12px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .dot{width:12px;height:12px;border-radius:6px;display:inline-block}
+
+  .pick{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line-soft)}
+  .pick:last-child{border-bottom:0}
+  .pick-top{display:flex;align-items:center;gap:8px}
+  .pick-top strong{flex:1;font-size:15px}
+  .pick .two .in{height:40px;font-size:15px}
+  .x{width:36px;height:36px;border:0;border-radius:18px;background:transparent;color:#6B7380;display:flex;align-items:center;justify-content:center}
+  .x:hover{background:#F0EDE6}
+  .x.filled{background:#F0EDE6;color:var(--ink-2)}
+  .empty{padding:14px 16px;font-size:14px;color:var(--muted)}
+
+  .hero{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:28px}
+  .badge{width:76px;height:76px;border-radius:38px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center}
+  .badge.amber{background:var(--amber-soft);color:#8A4B08;width:88px;height:88px;border-radius:44px}
+  .hero h1{margin:6px 0 0;font-size:26px;font-weight:800;letter-spacing:-.01em}
+  .hero p{margin:0;font-size:15px;color:var(--muted);max-width:300px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{background:var(--green-soft);color:var(--green-dark);font-size:13px;font-weight:600;padding:5px 10px;border-radius:12px}
+  .bonus{background:var(--amber-soft);color:var(--amber-ink);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:14px}
+  .row.bonusrow{background:var(--amber-soft);color:var(--amber-ink);font-size:14px;display:block}
+  .msg{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.45;color:#2A323D;white-space:pre-wrap;word-break:break-word}
+  .pill{align-self:flex-start;background:var(--green-soft);color:var(--green-dark);font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px}
+  .pill.wait{background:var(--amber-soft);color:var(--amber-ink)}
+
+  .offer{width:100%;min-height:66px;background:#fff;border:1px solid var(--field);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left}
+  .offer:hover{border-color:var(--green)}
+  .cal-chip{width:44px;height:44px;border-radius:12px;background:var(--green-soft);color:var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;flex:none}
+  .cal-chip small{font-size:10px;font-weight:700}
+  .cal-chip b{font-size:17px;font-weight:800}
+  .offer .t{flex:1;display:flex;flex-direction:column;gap:2px}
+  .offer .t strong{font-size:15px;font-weight:600}
+  .offer .t span{font-size:13px;color:var(--muted)}
+
+  .scrim{position:fixed;inset:0;background:rgba(20,24,30,.48);display:flex;z-index:10}
+  .sheet{margin-top:auto;width:100%;max-width:440px;margin-left:auto;margin-right:auto;background:#fff;border-radius:24px 24px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;max-height:92vh;overflow:auto}
+  .handle{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--field)}
+  .sheet-head{display:flex;align-items:flex-start;gap:12px}
+  .sheet-head h2{margin:0;font-size:21px;font-weight:800}
+  .dialog{margin:auto 24px;width:100%;max-width:360px;margin-left:auto;margin-right:auto;background:#fff;border-radius:22px;padding:24px 20px 18px;display:flex;flex-direction:column;gap:16px}
+  .dialog h2{margin:0;font-size:21px;font-weight:800}
+  .ring{width:48px;height:48px;border-radius:24px;background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center}
+
+  .preview{background:var(--amber-soft);color:var(--amber-ink);font-size:12px;padding:8px 16px;text-align:center}
+  .foot{margin:0;padding:0 20px 28px;text-align:center;font-size:13px;color:var(--muted)}
+  .foot a{color:var(--green);font-weight:600}
+  .spinner{width:28px;height:28px;border-radius:14px;border:3px solid var(--green-soft);border-top-color:var(--green);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- tiny helpers ---------- */
+const $app = document.getElementById('app');
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'html') n.innerHTML = v; // only ever used with our own static SVG strings
+    else if (k in n && k !== 'list') n[k] = v;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : String(c));
+  return n;
+}
+const svg = (inner, size = 20, sw = 2.2) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const ICON = {
+  swap: '<path d="M4 8h15l-4-4"/><path d="M20 16H5l4 4"/>',
+  share: '<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  gift: '<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7H8a2 2 0 1 1 2-3l2 3 2-3a2 2 0 1 1 2 3h-4z"/>',
+  done: '<path d="M8 3v3M16 3v3"/><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8.5 14.5l2.5 2.5 4.5-5"/>'
+};
+const icon = (name, size, sw) => el('span', { html: svg(ICON[name], size, sw), style: 'display:flex' });
+const logo = (sm) => el('div', { class: 'logo' + (sm ? ' sm' : ''), html: svg(ICON.swap, sm ? 15 : 22, sm ? 2.6 : 2.2).replace('currentColor', '#FFFFFF') });
+
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const remember = (key, id) => { const a = ls.get(key, []); if (!a.includes(id)) { a.push(id); ls.set(key, a); } };
+
+/* ---------- dates & times ---------- */
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const todayIso = () => iso(new Date());
+const fmt = (s, o) => parse(s).toLocaleDateString('en-US', o);
+const short = (s) => fmt(s, { weekday: 'short', month: 'short', day: 'numeric' });   // Fri, Dec 4
+const long = (s) => fmt(s, { weekday: 'long', month: 'short', day: 'numeric' });     // Friday, Dec 4
+const monthDay = (s) => fmt(s, { month: 'short', day: 'numeric' });                  // Dec 4
+const ordinal = (n) => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+const spoken = (s) => { const d = parse(s); return `${d.toLocaleDateString('en-US', { weekday: 'long' })}, ${d.toLocaleDateString('en-US', { month: 'long' })} ${ordinal(d.getDate())}`; };
+function t12(t) {
+  if (!t) return '';
+  let [h, m] = t.split(':').map(Number);
+  const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return m ? `${h}:${pad(m)} ${ap}` : `${h} ${ap}`;
+}
+const span = (a, b) => (a && b) ? `${t12(a)} – ${t12(b)}` : 'Any time';
+const first = (name) => (name || '').trim().split(/\s+/)[0] || '';
+
+/* ---------- data: shared API, with a browser-only fallback ---------- */
+let previewMode = false;
+const local = {
+  all() { return ls.get('ss_posts', {}); },
+  save(p) { const a = this.all(); a[p.id] = p; ls.set('ss_posts', a); },
+  async create(body) {
+    const id = Math.random().toString(36).slice(2, 12).padEnd(10, '0');
+    const p = { id, ...body, status: 'open', createdAt: new Date().toISOString() };
+    this.save(p); return p;
+  },
+  async get(id) { return this.all()[id] || null; },
+  async claim(id, body) {
+    const p = this.all()[id];
+    if (!p) throw Object.assign(new Error('Not found'), { status: 404 });
+    if (p.status !== 'open') throw Object.assign(new Error('taken'), { status: 409 });
+    const shift = { ...body.shift, date: p.offers[body.offerIndex].date };
+    p.status = 'swapped'; p.swap = { person: body.person, shift, offerIndex: body.offerIndex, at: new Date().toISOString() };
+    this.save(p); return p;
+  }
+};
+async function call(method, path, body) {
+  if (!previewMode) {
+    try {
+      const r = await fetch('/api/posts' + path, {
+        method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined
+      });
+      const isJson = (r.headers.get('content-type') || '').includes('application/json');
+      if (isJson) {
+        const data = await r.json();
+        if (r.status === 404 && method === 'GET') return null;
+        if (!r.ok) throw Object.assign(new Error(data.error || 'Error'), { status: r.status });
+        return data;
+      }
+      previewMode = true; // no server here: fall back to this browser
+    } catch (e) {
+      if (e.status) throw e;
+      previewMode = true;
+    }
+  }
+  if (method === 'POST' && path === '') return local.create(body);
+  if (method === 'GET') return local.get(path.slice(1));
+  return local.claim(path.split('/')[1], body);
+}
+const api = {
+  create: (b) => call('POST', '', b),
+  get: (id) => call('GET', '/' + id),
+  claim: (id, b) => call('POST', '/' + id + '/claim', b)
+};
+
+/* ---------- sharing ---------- */
+const base = () => location.origin + location.pathname;
+const postLink = (id) => `${base()}#/s/${id}`;
+const swapLink = (id) => `${base()}#/swap/${id}`;
+async function share(text, title) {
+  if (navigator.share) {
+    try { await navigator.share({ text }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  // Fallback: show the message with copy + text buttons
+  const ta = el('div', { class: 'msg' }, text);
+  const copied = el('p', { class: 'help', role: 'status' });
+  const close = () => scrim.remove();
+  const scrim = el('div', { class: 'scrim', onclick: (e) => { if (e.target === scrim) close(); } },
+    el('div', { class: 'sheet', role: 'dialog', 'aria-label': title || 'Share' },
+      el('div', { class: 'handle' }),
+      el('div', { class: 'sheet-head' },
+        el('div', { class: 'stack3', style: 'flex:1' }, el('h2', null, title || 'Share'), el('p', { class: 'help' }, 'Send this to anyone in your contacts.')),
+        el('button', { class: 'x filled', 'aria-label': 'Close', onclick: close }, icon('x', 16, 2.4))),
+      ta,
+      el('div', { class: 'push' },
+        el('a', { class: 'btn', href: 'sms:?&body=' + encodeURIComponent(text), style: 'text-decoration:none' }, icon('share'), 'Open in Messages'),
+        el('button', { class: 'btn outline', onclick: async () => {
+          try { await navigator.clipboard.writeText(text); copied.textContent = 'Copied! Paste it into any chat.'; }
+          catch { copied.textContent = 'Select the message above and copy it.'; }
+        } }, 'Copy message'),
+        copied,
+        previewMode && /#\/(s|swap)\/\w+/.test(text) && el('button', { class: 'btn ghost', onclick: () => {
+          close(); location.hash = text.match(/#\/(s|swap)\/\w+/)[0];
+        } }, 'Preview: open the link here'))));
+  document.body.append(scrim);
+}
+const coworkerText = (p) =>
+  `Hey! I'm working ${spoken(p.shift.date)} (${span(p.shift.start, p.shift.end)}) but need to swap. Would you take a look at my shift and see if you're willing to pick it up?` +
+  (p.incentive ? ` ${p.incentive}` : '') + `\n\n${postLink(p.id)}`;
+const backToOwnerText = (p) =>
+  `Hey ${first(p.owner.name)}, it's ${first(p.swap.person.name)}! I picked up your ${monthDay(p.shift.date)} shift in exchange for my ${monthDay(p.swap.shift.date)} shift. Check out the details here: ${swapLink(p.id)}\n\nMake sure you let the manager know before the shifts!`;
+const shiftWords = (s) => `${short(s.date)} from ${span(s.start, s.end)}${s.role ? ` (${s.role})` : ''}`;
+const managerText = (p) =>
+  `Hey. ${first(p.swap.person.name)} & I swapped shifts. ${first(p.swap.person.name)} is now working ${shiftWords(p.shift)}, and I am working ${shiftWords(p.swap.shift)}. If there's anything more we need to do, please let us know!`;
+
+/* ---------- shared bits of UI ---------- */
+function topBar(title, sub) {
+  return el('header', { class: 'bar' }, logo(),
+    el('div', null, el('h1', null, title), sub && el('p', null, sub)));
+}
+function brandBar(aside) {
+  return el('header', { class: 'bar', style: 'padding:18px 20px 14px;gap:8px' }, logo(true),
+    el('span', { class: 'brand' }, 'ShiftSync'), aside && el('span', { class: 'aside' }, aside));
+}
+function field(label, input) { return el('label', { class: 'f' }, label, input); }
+function input(attrs) { return el('input', { class: 'in', ...attrs }); }
+function previewBanner() {
+  return previewMode ? el('div', { class: 'preview' }, 'Preview mode: posts are saved in this browser only.') : null;
+}
+function render(...nodes) { $app.replaceChildren(...nodes.filter(Boolean)); window.scrollTo(0, 0); }
+function loading() { render(el('main', { class: 'center' }, el('div', { class: 'spinner', role: 'status', 'aria-label': 'Loading' }))); }
+function notFound() {
+  render(brandBar(), el('main', { class: 'center' },
+    el('div', { class: 'hero' }, el('h1', null, "We couldn't find that shift"),
+      el('p', null, 'The link may be incomplete. Ask whoever sent it to share it again.'))),
+    el('p', { class: 'foot' }, el('a', { href: '#/' }, 'Post a shift of your own')));
+}
+
+/* ---------- 1. Post a shift ---------- */
+const draft = { offers: [] }; // survives re-renders of the calendar
+function PostPage() {
+  const me = ls.get('ss_me', {});
+  const name = input({ value: me.name || '', autocomplete: 'name', required: true });
+  const phone = input({ value: me.phone || '', type: 'tel', autocomplete: 'tel', required: true });
+  const date = input({ type: 'date', min: todayIso(), value: draft.date || '' });
+  const start = input({ type: 'time', value: draft.start || '' });
+  const end = input({ type: 'time', value: draft.end || '' });
+  const role = input({ value: draft.role || '', placeholder: 'e.g. Cashier', list: 'roles' });
+  const roles = el('datalist', { id: 'roles' }, ...['Cashier', 'Stocker', 'Opening', 'Closing', 'Barista', 'Server', 'Host', 'Cook'].map((r) => el('option', { value: r })));
+  const incentive = el('textarea', { class: 'in', placeholder: "e.g. I'll pay you $20!", maxLength: 140 }, draft.incentive || '');
+  const err = el('p', { class: 'err', role: 'alert' });
+
+  let month = (() => { const d = draft.date ? parse(draft.date) : new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+  const calBox = el('div');
+  const listBox = el('div', { class: 'card' });
+
+  date.addEventListener('change', () => { draft.date = date.value;
+    draft.offers = draft.offers.filter((o) => o.date !== date.value);
+    if (date.value) month = new Date(parse(date.value).getFullYear(), parse(date.value).getMonth(), 1);
+    drawCal(); drawList(); });
+  [start, end, role].forEach((i) => i.addEventListener('input', () => { draft.start = start.value; draft.end = end.value; draft.role = role.value; }));
+  incentive.addEventListener('input', () => { draft.incentive = incentive.value; });
+
+  function toggle(d) {
+    const i = draft.offers.findIndex((o) => o.date === d);
+    if (i > -1) draft.offers.splice(i, 1);
+    else { draft.offers.push({ date: d, start: '', end: '' }); draft.offers.sort((a, b) => a.date.localeCompare(b.date)); }
+    drawCal(); drawList();
+  }
+  function drawCal() {
+    const y = month.getFullYear(), m = month.getMonth();
+    const firstDow = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+    const thisMonth = new Date(); const atStart = y === thisMonth.getFullYear() && m === thisMonth.getMonth();
+    const today = todayIso();
+    const cells = [];
+    for (let i = 0; i < firstDow; i++) cells.push(el('div', { class: 'day' }));
+    for (let n = 1; n <= days; n++) {
+      const d = iso(new Date(y, m, n));
+      const isShift = d === draft.date, sel = draft.offers.some((o) => o.date === d), past = d < today;
+      const label = parse(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) +
+        (isShift ? ', your shift' : sel ? ', selected' : '');
+      cells.push(el('div', { class: 'day' }, el('button', {
+        type: 'button', class: [sel && 'sel', isShift && 'shift', d === today && 'today'].filter(Boolean).join(' '),
+        disabled: past || isShift, 'aria-pressed': String(sel), 'aria-label': label,
+        onclick: () => toggle(d)
+      }, String(n))));
+    }
+    calBox.replaceChildren(el('div', { class: 'cal' },
+      el('div', { class: 'cal-head' },
+        el('span', { class: 'cal-title' }, month.toLocaleDateString('en-US', { month: 'long' }) + ' ', el('span', null, String(y))),
+        el('div', { style: 'display:flex;gap:2px' },
+          el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Previous month', disabled: atStart,
+            onclick: () => { month = new Date(y, m - 1, 1); drawCal(); } }, icon('left', 18, 2.4)),
+          el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Next month',
+            onclick: () => { month = new Date(y, m + 1, 1); drawCal(); } }, icon('right', 18, 2.4)))),
+      el('div', { class: 'grid7' }, ...['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => el('div', { class: 'dow', 'aria-hidden': 'true' }, d))),
+      el('div', { class: 'grid7' }, ...cells),
+      el('div', { class: 'legend' },
+        el('span', null, el('i', { class: 'dot', style: 'border:2px solid var(--amber)' }), 'Your shift'),
+        el('span', null, el('i', { class: 'dot', style: 'background:var(--green)' }), 'Would swap for'))));
+  }
+  function drawList() {
+    if (!draft.offers.length) { listBox.replaceChildren(el('div', { class: 'empty' }, 'No days picked yet. Tap days on the calendar.')); return; }
+    listBox.replaceChildren(...draft.offers.map((o) => {
+      const s = input({ type: 'time', value: o.start, 'aria-label': `Start time for ${short(o.date)}` });
+      const e = input({ type: 'time', value: o.end, 'aria-label': `End time for ${short(o.date)}` });
+      s.addEventListener('input', () => { o.start = s.value; });
+      e.addEventListener('input', () => { o.end = e.value; });
+      return el('div', { class: 'pick' },
+        el('div', { class: 'pick-top' }, el('strong', null, short(o.date)),
+          el('button', { type: 'button', class: 'x', 'aria-label': `Remove ${short(o.date)}`, onclick: () => toggle(o.date) }, icon('x', 16))),
+        el('div', { class: 'two' }, s, e),
+        el('span', { class: 'help', style: 'font-size:12px' }, 'Leave the times blank if any time works.'));
+    }));
+  }
+  drawCal(); drawList();
+
+  const postBtn = el('button', { class: 'btn', type: 'submit' }, 'Post shift!');
+  const form = el('form', { novalidate: true, style: 'display:contents', oninput: () => { err.textContent = ''; }, onclick: (e) => { if (e.target.closest('.day, .x')) err.textContent = ''; }, onsubmit: async (ev) => {
+    ev.preventDefault(); err.textContent = '';
+    const problems = [];
+    if (!name.value.trim()) problems.push('your name');
+    if (!phone.value.trim()) problems.push('your phone number');
+    if (!date.value) problems.push('the shift date');
+    if (!start.value || !end.value) problems.push('the shift times');
+    if (!role.value.trim()) problems.push('your role');
+    if (!draft.offers.length) problems.push('at least one day to swap for');
+    const badTimes = draft.offers.some((o) => (o.start && !o.end) || (!o.start && o.end));
+    if (problems.length) { err.textContent = 'Please add ' + problems.join(', ') + '.'; return; }
+    if (badTimes) { err.textContent = 'For each swap day, fill in both times or leave both blank.'; return; }
+    postBtn.disabled = true; postBtn.textContent = 'Posting…';
+    ls.set('ss_me', { name: name.value.trim(), phone: phone.value.trim() });
+    try {
+      const p = await api.create({
+        owner: { name: name.value.trim(), phone: phone.value.trim() },
+        shift: { date: date.value, start: start.value, end: end.value, role: role.value.trim() },
+        offers: draft.offers.map((o) => ({ date: o.date, start: o.start, end: o.end, role: '' })),
+        incentive: incentive.value.trim()
+      });
+      remember('ss_mine', p.id);
+      Object.assign(draft, { offers: [], date: '', start: '', end: '', role: '', incentive: '' });
+      location.hash = '#/posted/' + p.id;
+    } catch (e) {
+      err.textContent = "That didn't post. Check your connection and try again.";
+      postBtn.disabled = false; postBtn.textContent = 'Post shift!';
+    }
+  } },
+    el('main', null,
+      el('section', null, el('h2', { class: 'eyebrow' }, 'Personal information'),
+        field('Name', name), field('Phone number', phone)),
+      el('section', null, el('h2', { class: 'eyebrow' }, 'Shift details'),
+        field('Date', date), el('div', { class: 'two' }, field('Start', start), field('End', end)), field('Role', role), roles),
+      el('section', null,
+        el('div', { class: 'stack3' }, el('h2', { class: 'eyebrow' }, "Shifts I'd take instead"),
+          el('p', { class: 'help' }, 'Tap the days you could work for whoever covers you.')),
+        calBox, listBox),
+      el('section', null,
+        el('div', { class: 'stack3' }, el('h2', { class: 'eyebrow' }, 'Add an incentive ', el('span', { class: 'opt' }, '(optional)')),
+          el('p', { class: 'help' }, "An extra push if you're worried no one will bite.")),
+        incentive),
+      el('div', { style: 'display:flex;flex-direction:column;gap:10px' }, err, postBtn)));
+
+  render(topBar('Post a shift', 'Trade it for a shift you can work'), previewBanner(), form);
+}
+
+/* ---------- 2. Posted, now share ---------- */
+function postSummaryCard(p) {
+  return el('div', { class: 'card' },
+    el('div', { class: 'row' }, el('span', { class: 'eyebrow' }, 'Needs covering'),
+      el('span', { class: 'big' }, `${short(p.shift.date)} · ${span(p.shift.start, p.shift.end)}`),
+      el('span', { class: 'sub' }, p.shift.role)),
+    el('div', { class: 'row', style: 'gap:8px' }, el('span', { class: 'eyebrow' }, 'Will swap for'),
+      el('div', { class: 'chips' }, ...p.offers.map((o) => el('span', { class: 'chip' }, short(o.date))))),
+    p.incentive && el('div', { class: 'row bonusrow' }, el('strong', null, 'Bonus: '), p.incentive));
+}
+async function PostedPage(id) {
+  loading();
+  const p = await api.get(id).catch(() => null);
+  if (!p) return notFound();
+  render(previewBanner(), el('main', null,
+    el('div', { class: 'hero' }, el('div', { class: 'badge' }, icon('check', 38, 2.6)),
+      el('h1', null, 'Shift posted!'),
+      el('p', null, 'Coworkers with ShiftSync can see it in the app. Share the link so anyone can swap, no app needed.')),
+    postSummaryCard(p),
+    el('div', { class: 'push' },
+      el('button', { class: 'btn', onclick: () => share(coworkerText(p), 'Share with coworkers') }, icon('share'), 'Share with coworkers'),
+      el('a', { class: 'btn ghost', href: '#/swap/' + p.id, style: 'text-decoration:none' }, 'Check on this swap'),
+      el('a', { class: 'btn ghost', href: '#/', style: 'text-decoration:none' }, 'Done'))));
+}
+
+/* ---------- 3. Coworker view (from the link) ---------- */
+async function CoworkerPage(id) {
+  loading();
+  const p = await api.get(id).catch(() => null);
+  if (!p) return notFound();
+  if (!previewMode && ls.get('ss_mine', []).includes(id)) { location.replace('#/swap/' + id); return; }
+  if (p.status !== 'open') {
+    if (ls.get('ss_claimed', []).includes(id)) return SuccessPage(p);
+    return ExpiredPage(p);
+  }
+  const owner = first(p.owner.name);
+  render(brandBar('No app needed'), previewBanner(), el('main', { style: 'gap:16px' },
+    el('div', { class: 'stack3' },
+      el('h1', { style: 'margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em' }, `${owner} needs a swap`),
+      el('p', { class: 'help', style: 'font-size:14px' }, 'Cover this shift and get one of yours covered in return.')),
+    el('div', { class: 'card' },
+      el('div', { class: 'row', style: 'gap:10px;padding:16px' },
+        el('span', { class: 'eyebrow' }, `${owner}'s shift you'd work`),
+        el('div', { class: 'stack3' },
+          el('span', { style: 'font-size:20px;font-weight:700' }, short(p.shift.date)),
+          el('span', { style: 'font-size:15px;color:var(--ink-2)' }, `${span(p.shift.start, p.shift.end)} · ${p.shift.role}`))),
+      el('div', { class: 'row', style: 'padding:12px 16px;font-size:14px;color:var(--muted)' },
+        el('span', null, 'Posted by ', el('strong', { style: 'color:var(--ink)' }, p.owner.name)),
+        el('a', { href: 'tel:' + p.owner.phone.replace(/[^\d+]/g, ''), style: 'color:var(--muted)' }, p.owner.phone))),
+    p.incentive && el('div', { class: 'bonus' }, icon('gift', 20, 2), el('span', null, el('strong', null, `Bonus from ${owner}: `), `"${p.incentive}"`)),
+    el('section', null,
+      el('div', { class: 'stack3' }, el('h2', { style: 'margin:0;font-size:17px;font-weight:700' }, `Pick a shift to give ${owner}`),
+        el('p', { class: 'help' }, `${owner} will work it in exchange for ${monthDay(p.shift.date)}.`)),
+      ...p.offers.map((o, i) => el('button', { class: 'offer', onclick: () => openSwapSheet(p, i) },
+        el('div', { class: 'cal-chip', 'aria-hidden': 'true' },
+          el('small', null, fmt(o.date, { month: 'short' }).toUpperCase()), el('b', null, String(parse(o.date).getDate()))),
+        el('div', { class: 't' }, el('strong', null, long(o.date)), el('span', null, span(o.start, o.end))),
+        icon('right', 18))))));
+}
+
+/* ---------- 4–5. Swap sheet + finalize ---------- */
+function openSwapSheet(p, idx) {
+  const o = p.offers[idx], owner = first(p.owner.name);
+  const me = ls.get('ss_mine', []).includes(p.id) ? {} : ls.get('ss_me', {});
+  const name = input({ value: me.name || '', autocomplete: 'name' });
+  const phone = input({ value: me.phone || '', type: 'tel', autocomplete: 'tel' });
+  const date = input({ value: long(o.date) + ', ' + parse(o.date).getFullYear(), readOnly: true, class: 'in locked' });
+  const start = input({ type: 'time', value: o.start });
+  const end = input({ type: 'time', value: o.end });
+  const role = input({ value: p.shift.role, list: 'roles2' });
+  const err = el('p', { class: 'err', role: 'alert' });
+  const close = () => scrim.remove();
+  const scrim = el('div', { class: 'scrim', onclick: (e) => { if (e.target === scrim) close(); } },
+    el('form', { class: 'sheet', role: 'dialog', 'aria-label': 'Your swap details', novalidate: true, onsubmit: (ev) => {
+      ev.preventDefault(); err.textContent = '';
+      const miss = [];
+      if (!name.value.trim()) miss.push('your name');
+      if (!phone.value.trim()) miss.push('your phone number');
+      if (!start.value || !end.value) miss.push('your shift times');
+      if (!role.value.trim()) miss.push('your role');
+      if (miss.length) { err.textContent = 'Please add ' + miss.join(', ') + '.'; return; }
+      const body = { person: { name: name.value.trim(), phone: phone.value.trim() },
+        shift: { date: o.date, start: start.value, end: end.value, role: role.value.trim() }, offerIndex: idx };
+      if (!ls.get('ss_mine', []).includes(p.id)) ls.set('ss_me', body.person);
+      close(); openFinalize(p, body);
+    } },
+      el('div', { class: 'handle' }),
+      el('div', { class: 'sheet-head' },
+        el('div', { class: 'stack3', style: 'flex:1' }, el('h2', null, `Swap for ${short(o.date)}`),
+          el('p', { class: 'help' }, `You work ${owner}'s ${short(p.shift.date)}. ${owner} works this one.`)),
+        el('button', { type: 'button', class: 'x filled', 'aria-label': 'Close', onclick: close }, icon('x', 16, 2.4))),
+      el('section', null, el('h3', { class: 'eyebrow' }, 'Personal information'), field('Name', name), field('Phone number', phone)),
+      el('section', null, el('h3', { class: 'eyebrow' }, `Your shift ${owner} will take`),
+        field('Date', date), el('div', { class: 'two' }, field('Start', start), field('End', end)), field('Role', role),
+        el('datalist', { id: 'roles2' }, ...['Cashier', 'Stocker', 'Opening', 'Closing', 'Barista', 'Server', 'Host', 'Cook'].map((r) => el('option', { value: r })))),
+      err,
+      el('button', { class: 'btn', type: 'submit' }, 'Swap!')));
+  document.body.append(scrim);
+  name.focus({ preventScroll: true });
+}
+function openFinalize(p, body) {
+  const owner = first(p.owner.name);
+  const go = el('button', { class: 'btn' }, 'Finalize Swap!');
+  const err = el('p', { class: 'err', role: 'alert' });
+  const close = () => scrim.remove();
+  go.addEventListener('click', async () => {
+    go.disabled = true; go.textContent = 'Swapping…'; err.textContent = '';
+    try {
+      const done = await api.claim(p.id, body);
+      remember('ss_claimed', p.id);
+      close(); SuccessPage(done);
+    } catch (e) {
+      if (e.status === 409) { close(); ExpiredPage(p); return; }
+      err.textContent = "That didn't go through. Check your connection and try again.";
+      go.disabled = false; go.textContent = 'Finalize Swap!';
+    }
+  });
+  const scrim = el('div', { class: 'scrim' },
+    el('div', { class: 'dialog', role: 'alertdialog', 'aria-label': 'Finalize swap' },
+      el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center' },
+        el('div', { class: 'ring' }, icon('swap', 24)),
+        el('h2', null, 'Finalize swap?'),
+        el('p', { class: 'help', style: 'font-size:14px' }, 'Once you confirm, the shifts are traded.')),
+      el('div', { class: 'card', style: 'border-radius:14px' },
+        el('div', { class: 'row' }, el('span', { class: 'eyebrow' }, 'You work'),
+          el('span', { style: 'font-size:15px;font-weight:700' }, `${short(p.shift.date)} · ${span(p.shift.start, p.shift.end)}`),
+          el('span', { class: 'sub' }, `${p.shift.role} · ${owner}'s shift`)),
+        el('div', { class: 'row' }, el('span', { class: 'eyebrow' }, `${owner} works`),
+          el('span', { style: 'font-size:15px;font-weight:700' }, `${short(body.shift.date)} · ${span(body.shift.start, body.shift.end)}`),
+          el('span', { class: 'sub' }, `${body.shift.role} · your shift`))),
+      err,
+      el('div', { style: 'display:flex;flex-direction:column;gap:6px' }, go,
+        el('button', { class: 'btn ghost', onclick: () => { close(); openSwapSheet(p, body.offerIndex); } }, 'Go back'))));
+  document.body.append(scrim);
+  go.focus({ preventScroll: true });
+}
+
+/* ---------- 6. Success (coworker) ---------- */
+function SuccessPage(p) {
+  const owner = first(p.owner.name);
+  const text = backToOwnerText(p);
+  render(previewBanner(), el('main', null,
+    el('div', { class: 'hero' }, el('div', { class: 'badge' }, icon('check', 38, 2.6)),
+      el('h1', null, 'Shift swapped!'),
+      el('p', null, `Last step: send the details to ${owner}.`)),
+    el('div', { class: 'card', style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr))' },
+      el('div', { class: 'row', style: 'border-bottom:0;border-right:1px solid var(--line-soft)' }, el('span', { class: 'eyebrow' }, 'You work'),
+        el('span', { class: 'big' }, short(p.shift.date)), el('span', { class: 'sub' }, span(p.shift.start, p.shift.end))),
+      el('div', { class: 'row', style: 'border-bottom:0' }, el('span', { class: 'eyebrow' }, `${owner} works`),
+        el('span', { class: 'big' }, short(p.swap.shift.date)), el('span', { class: 'sub' }, span(p.swap.shift.start, p.swap.shift.end)))),
+    el('section', { style: 'gap:8px' }, el('span', { class: 'eyebrow' }, `Your text to ${owner}`), el('div', { class: 'msg' }, text)),
+    el('div', { class: 'push' },
+      el('button', { class: 'btn', onclick: () => share(text, `Send to ${owner}`) }, icon('share'), `Send details to ${owner}`))));
+}
+
+/* ---------- 7. Link already used ---------- */
+function ExpiredPage(p) {
+  render(brandBar(), el('main', { class: 'center' },
+    el('div', { class: 'hero', style: 'padding-top:0' }, el('div', { class: 'badge amber' }, icon('done', 40, 2)),
+      el('h1', null, 'This shift has been picked up!'),
+      el('p', { style: 'font-size:16px' }, `Someone already swapped with ${first(p.owner.name)} for ${short(p.shift.date)}. Thanks for trying!`))),
+    el('p', { class: 'foot' }, 'Need to trade a shift of your own? ', el('a', { href: '#/' }, 'Post one on ShiftSync')));
+}
+
+/* ---------- 8. Summary (poster) ---------- */
+async function SummaryPage(id) {
+  loading();
+  const p = await api.get(id).catch(() => null);
+  if (!p) return notFound();
+  const owner = first(p.owner.name);
+  if (p.status === 'open') {
+    render(el('header', { class: 'bar', style: 'flex-direction:column;align-items:stretch;gap:8px' },
+        el('span', { class: 'pill wait' }, 'Waiting for a swap'),
+        el('h1', null, `Still open, ${owner}`)),
+      previewBanner(),
+      el('main', null, postSummaryCard(p),
+        el('p', { class: 'help', style: 'font-size:14px' }, 'Once a coworker picks this up, this page shows the swap. Share the link again to reach more people.'),
+        el('div', { class: 'push' },
+          el('button', { class: 'btn', onclick: () => share(coworkerText(p), 'Share with coworkers') }, icon('share'), 'Share with coworkers'),
+          el('a', { class: 'btn ghost', href: '#/', style: 'text-decoration:none' }, 'Post another shift'))));
+    return;
+  }
+  const other = p.swap.person;
+  render(el('header', { class: 'bar', style: 'flex-direction:column;align-items:stretch;gap:8px' },
+      el('span', { class: 'pill' }, `Swapped with ${other.name}`),
+      el('h1', null, `You're covered, ${owner}!`)),
+    previewBanner(),
+    el('main', { style: 'gap:16px' },
+      el('div', { class: 'card' },
+        el('div', { class: 'row' }, el('span', { class: 'eyebrow' }, "You're off"),
+          el('span', { class: 'big strike' }, `${short(p.shift.date)} · ${span(p.shift.start, p.shift.end)}`),
+          el('span', { class: 'sub' }, `${first(other.name)} is working this one`)),
+        el('div', { class: 'row tint' }, el('span', { class: 'eyebrow' }, 'You now work'),
+          el('span', { class: 'big' }, `${short(p.swap.shift.date)} · ${span(p.swap.shift.start, p.swap.shift.end)}`),
+          el('span', { class: 'sub' }, `${p.swap.shift.role} · was ${first(other.name)}'s shift`)),
+        el('div', { class: 'row', style: 'font-size:14px;color:var(--muted);display:block' }, other.name + ' · ',
+          el('a', { href: 'tel:' + other.phone.replace(/[^\d+]/g, ''), style: 'color:var(--muted)' }, other.phone))),
+      el('section', { style: 'gap:8px' },
+        el('span', { class: 'eyebrow' }, 'Text for your manager'),
+        el('div', { class: 'msg' }, managerText(p)),
+        el('p', { class: 'help', style: 'font-size:12px' }, "You'll pick your manager from your contacts. No link is included.")),
+      el('div', { class: 'push' },
+        el('button', { class: 'btn', onclick: () => share(managerText(p), 'Share with manager') }, icon('share'), 'Share details with manager'))));
+}
+
+/* ---------- router ---------- */
+function route() {
+  document.querySelectorAll('.scrim').forEach((s) => s.remove());
+  const [, page, id] = (location.hash.replace(/^#\/?/, '/').match(/^\/([^/]*)\/?([^/?]*)/) || []);
+  if (page === 'posted' && id) return PostedPage(id);
+  if (page === 's' && id) return CoworkerPage(id);
+  if (page === 'swap' && id) return SummaryPage(id);
+  return PostPage();
+}
+window.addEventListener('hashchange', route);
+route();
+})();
+</script>
+</body>
+</html>
